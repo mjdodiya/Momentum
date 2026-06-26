@@ -16,13 +16,13 @@ export default function SyncStatus() {
         size={12}
         color="#A0AEC0"
       />
-      <Text style={styles.syncDevice}> IPHONE, </Text>
+      <Text style={styles.syncDevice}> PHONE, </Text>
       <Ionicons
         name="desktop-outline"
         size={12}
         color="#A0AEC0"
       />
-      <Text style={styles.syncDevice}> MAC, TABLET</Text>
+      <Text style={styles.syncDevice}> WEB, TABLET</Text>
     </View>
   );
 }
