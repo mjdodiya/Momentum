@@ -1,4 +1,4 @@
-import { Feather, MaterialCommunityIcons } from '@react-native-vector-icons';
+import { Ionicons } from '@react-native-vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
 interface HeaderProps {
@@ -10,7 +10,7 @@ export default function Header({ statusText = 'All Clear' }: HeaderProps) {
     <View style={styles.header}>
       <View style={styles.headerLeft}>
         <View style={styles.headerIcon}>
-          <MaterialCommunityIcons
+          <Ionicons
             name="sparkles"
             size={18}
             color="#FFF"
@@ -19,9 +19,9 @@ export default function Header({ statusText = 'All Clear' }: HeaderProps) {
         <Text style={styles.headerTitle}>Life Saver</Text>
       </View>
       <View style={styles.statusBadge}>
-        <Feather
-          name="check-circle"
-          size={14}
+        <Ionicons
+          name="checkmark-circle"
+          size={16}
           color="#0F766E"
           style={{ marginRight: 4 }}
         />
