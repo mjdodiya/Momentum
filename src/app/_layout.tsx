@@ -1,5 +1,12 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+
+import { configureGoogleSignIn } from '../lib/auth';
 
 export default function RootLayout() {
-  return <Stack />;
+  useEffect(() => {
+    configureGoogleSignIn();
+  }, []);
+
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

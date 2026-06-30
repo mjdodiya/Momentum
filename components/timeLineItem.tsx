@@ -2,8 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 export interface TimelineItemProps {
   time: string;
-  title: string;
-  priority: 'LOW PRIORITY' | 'HIGH PRIORITY' | 'CRITICAL';
+  title?: string;
+  priority?: 'LOW PRIORITY' | 'HIGH PRIORITY' | 'CRITICAL';
   isHighlighted?: boolean;
   isLast?: boolean;
 }
@@ -17,9 +17,10 @@ export default function TimelineItem({
 }: TimelineItemProps) {
   const isHigh = priority === 'HIGH PRIORITY';
   const isCritical = priority === 'CRITICAL';
+  const hasEvent = !!title;
 
   return (
-    <View style={styles.timelineRow}>
+    <View style={[styles.timelineRow, !hasEvent && styles.emptyRow]}>
       {/* Left Column: Timestamp */}
       <View style={styles.timeContainer}>
         <Text
@@ -27,6 +28,7 @@ export default function TimelineItem({
             styles.timeText,
             isHigh && styles.timeTextHigh,
             isCritical && styles.timeTextCritical,
+            !hasEvent && styles.timeTextEmpty,
           ]}>
           {time}
         </Text>
@@ -34,45 +36,55 @@ export default function TimelineItem({
 
       {/* Middle Column: Continuous Line Track & Node Dot */}
       <View style={styles.trackContainer}>
-        {!isLast && <View style={styles.verticalLine} />}
+        {!isLast && (
+          <View
+            style={[styles.verticalLine, !hasEvent && styles.verticalLineEmpty]}
+          />
+        )}
         <View
           style={[
             styles.dot,
             isHigh && styles.dotHigh,
             isCritical && styles.dotCritical,
+            !hasEvent && styles.dotEmpty,
           ]}
         />
       </View>
 
-      {/* Right Column: Information Card */}
-      <View
-        style={[
-          styles.card,
-          isHighlighted && styles.cardHighlighted,
-          isCritical && styles.cardCriticalBg,
-        ]}>
-        <Text
-          style={[styles.cardTitle, isCritical && styles.cardTitleCritical]}>
-          {title}
-        </Text>
-
-        {/* Dynamic Priority Badge */}
+      {/* Right Column: Information Card or Empty Slot */}
+      {hasEvent ? (
         <View
           style={[
-            styles.badge,
-            isHigh && styles.badgeHigh,
-            isCritical && styles.badgeCritical,
+            styles.card,
+            isHighlighted && styles.cardHighlighted,
+            isCritical && styles.cardCriticalBg,
           ]}>
           <Text
-            style={[
-              styles.badgeText,
-              isHigh && styles.badgeTextHigh,
-              isCritical && styles.badgeTextCritical,
-            ]}>
-            {priority}
+            style={[styles.cardTitle, isCritical && styles.cardTitleCritical]}>
+            {title}
           </Text>
+
+          <View
+            style={[
+              styles.badge,
+              isHigh && styles.badgeHigh,
+              isCritical && styles.badgeCritical,
+            ]}>
+            <Text
+              style={[
+                styles.badgeText,
+                isHigh && styles.badgeTextHigh,
+                isCritical && styles.badgeTextCritical,
+              ]}>
+              {priority}
+            </Text>
+          </View>
         </View>
-      </View>
+      ) : (
+        <View style={styles.emptySlotContainer}>
+          <View style={styles.emptySlotLine} />
+        </View>
+      )}
     </View>
   );
 }
@@ -81,6 +93,9 @@ const styles = StyleSheet.create({
   timelineRow: {
     flexDirection: 'row',
     minHeight: 95,
+  },
+  emptyRow: {
+    minHeight: 60, // Shorter height for empty hours to optimize scrolling
   },
   timeContainer: {
     width: 75,
@@ -99,6 +114,10 @@ const styles = StyleSheet.create({
     color: '#DC2626',
     fontWeight: '800',
   },
+  timeTextEmpty: {
+    color: '#CBD5E0',
+    fontSize: 12,
+  },
   trackContainer: {
     width: 24,
     alignItems: 'center',
@@ -110,6 +129,9 @@ const styles = StyleSheet.create({
     bottom: -14,
     width: 2,
     backgroundColor: '#EDF2F7',
+  },
+  verticalLineEmpty: {
+    backgroundColor: '#F2F4F8',
   },
   dot: {
     width: 10,
@@ -126,6 +148,13 @@ const styles = StyleSheet.create({
   dotCritical: {
     backgroundColor: '#DC2626',
     transform: [{ scale: 1.3 }],
+  },
+  dotEmpty: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#E2E8F0',
+    marginTop: 10,
   },
   card: {
     flex: 1,
@@ -185,5 +214,15 @@ const styles = StyleSheet.create({
   },
   badgeTextCritical: {
     color: '#FFFFFF',
+  },
+  emptySlotContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingRight: 10,
+  },
+  emptySlotLine: {
+    height: 1,
+    backgroundColor: '#F1F5F9',
+    width: '100%',
   },
 });

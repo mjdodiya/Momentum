@@ -1,4 +1,4 @@
-import { Ionicons } from '@react-native-vector-icons/Ionicons';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
 export default function SyncStatus() {
@@ -11,18 +11,6 @@ export default function SyncStatus() {
         style={{ marginRight: 6 }}
       />
       <Text style={styles.syncText}>SYNCING LIVE: </Text>
-      <Ionicons
-        name="phone-portrait-outline"
-        size={12}
-        color="#A0AEC0"
-      />
-      <Text style={styles.syncDevice}> PHONE, </Text>
-      <Ionicons
-        name="desktop-outline"
-        size={12}
-        color="#A0AEC0"
-      />
-      <Text style={styles.syncDevice}> WEB, TABLET</Text>
     </View>
   );
 }

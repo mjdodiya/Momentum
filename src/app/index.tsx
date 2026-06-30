@@ -1,84 +1,71 @@
-import { Ionicons } from '@react-native-vector-icons/Ionicons';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
-// Import our modular components
-import Header from '../../components/Header';
-import AlertBanner from '../../components/alertBanner';
-import FloatingActionButton from '../../components/floatingActionButton';
-import SyncStatus from '../../components/syncStatus';
-import TimelineItem, { TimelineItemProps } from '../../components/timeLineItem';
+import GoogleAuthButton from '../../components/googleAuthButton';
+import { auth } from '../lib/firebase';
 
-// Sample data for the timeline
-const agendaData: TimelineItemProps[] = [
-  {
-    time: '09:00 AM',
-    title: 'Team Coffee Chit-Chat',
-    priority: 'LOW PRIORITY',
-  },
-  {
-    time: '10:30 AM',
-    title: 'Marketing Alignment Sync',
-    priority: 'LOW PRIORITY',
-  },
-  {
-    time: '01:00 PM',
-    title: 'Final Project Review',
-    priority: 'HIGH PRIORITY',
-    isHighlighted: true,
-  },
-  { time: '03:00 PM', title: 'Submit Hackathon Build', priority: 'CRITICAL' },
-];
+export default function Index() {
+  const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
 
-export default function DashboardScreen() {
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setSignedIn(!!user);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <ActivityIndicator
+          size="large"
+          color="#2563EB"
+        />
+        <Text style={styles.loadingText}>Preparing Momentum...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (signedIn) {
+    return <Redirect href="../home" />;
+  }
+
   return (
     <SafeAreaView style={styles.container}>
-      {/* 1. Top Navigation & Status */}
-      <Header statusText="All Clear" />
+      <StatusBar barStyle="dark-content" />
 
-      {/* 2. Scrollable Content Area */}
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}>
-        {/* Urgent Alerts */}
-        <AlertBanner
-          title="Vibe2Ship Hackathon"
-          subtitle="Project Submission"
-        />
+      <View style={styles.content}>
+        <Text style={styles.logo}>⚡</Text>
 
-        {/* Device Sync Status */}
-        <SyncStatus />
+        <Text style={styles.title}>Momentum</Text>
 
-        {/* Agenda Section Header */}
-        <View style={styles.sectionHeader}>
-          <Ionicons
-            name="calendar-outline"
-            size={18}
-            color="#121212"
-            style={{ marginRight: 8 }}
-          />
-          <Text style={styles.sectionTitle}>TODAY'S AGENDA</Text>
+        <Text style={styles.subtitle}>Your AI executive assistant.</Text>
+
+        <Text style={styles.description}>
+          Connect your Google account to let Momentum organize your Calendar,
+          Gmail and daily priorities automatically.
+        </Text>
+
+        <View style={styles.buttonContainer}>
+          <GoogleAuthButton />
         </View>
 
-        {/* 3. Timeline Items Rendering */}
-        <View style={styles.timelineContainer}>
-          {agendaData.map((item, index) => (
-            <TimelineItem
-              key={index}
-              time={item.time}
-              title={item.title}
-              priority={item.priority}
-              isHighlighted={item.isHighlighted}
-              isLast={index === agendaData.length - 1} // Removes the trailing line on the last item
-            />
-          ))}
-        </View>
-      </ScrollView>
-
-      {/* 4. Fixed Floating Action Button */}
-      <FloatingActionButton
-        title="Scan & Run Rescue Agent"
-        onPress={() => console.log('Activating AI Rescue Agent...')}
-      />
+        <Text style={styles.footer}>
+          By continuing you authorize access to Google Calendar and Gmail for AI
+          scheduling.
+        </Text>
+      </View>
     </SafeAreaView>
   );
 }
@@ -88,24 +75,64 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FAFAFA',
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    // Add bottom padding so the last timeline item isn't hidden behind the floating button
-    paddingBottom: 120,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
+
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 28,
-    marginBottom: 16,
+    backgroundColor: '#FAFAFA',
   },
-  sectionTitle: {
-    fontSize: 14,
+
+  loadingText: {
+    marginTop: 16,
+    color: '#666',
+    fontSize: 16,
+  },
+
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+
+  logo: {
+    fontSize: 72,
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+
+  title: {
+    fontSize: 36,
     fontWeight: '800',
-    color: '#121212',
-    letterSpacing: 0.5,
+    textAlign: 'center',
+    color: '#111827',
   },
-  timelineContainer: {
-    width: '100%',
+
+  subtitle: {
+    marginTop: 12,
+    textAlign: 'center',
+    fontSize: 18,
+    color: '#2563EB',
+    fontWeight: '600',
+  },
+
+  description: {
+    marginTop: 20,
+    textAlign: 'center',
+    fontSize: 15,
+    color: '#6B7280',
+    lineHeight: 24,
+  },
+
+  buttonContainer: {
+    marginTop: 50,
+  },
+
+  footer: {
+    marginTop: 30,
+    textAlign: 'center',
+    fontSize: 13,
+    color: '#9CA3AF',
+    lineHeight: 20,
   },
 });
