@@ -1,56 +1,142 @@
-# Welcome to your Expo app 👋
+# Momentum
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Momentum is a cross-platform Expo app and backend service for AI-powered schedule planning. It combines a React Native Expo client with a Node/Express backend that integrates Google Calendar, Gmail, and Gemini-style scheduling optimization.
 
-## Get started
+## Key Features
 
-1. Install dependencies
+- Expo Router-based React Native app
+- Firebase authentication and Google Sign-In support
+- AI-powered day planning and timeline insights
+- Google Calendar event sync and Gmail task discovery
+- Backend Express API for secure Google OAuth exchange and schedule generation
 
-   ```bash
-   npm install
-   ```
+## Repository Structure
 
-2. Start the app
+- `package.json` - root app dependencies and Expo scripts
+- `src/app/` - Expo router screens and app entry points
+- `src/lib/` - app utility modules for auth, Firebase, and planner logic
+- `components/` - reusable UI components
+- `backend/` - backend service with Express, Google APIs, and Gemini integration
 
-   ```bash
-   npx expo start
-   ```
+## Prerequisites
 
-In the output, you'll find options to open the app in a
+- Node.js installed
+- npm available
+- Android Studio / Xcode / device for mobile testing (optional)
+- Google Cloud OAuth credentials for backend usage
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Setup
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 1. Install dependencies
 
-## Get a fresh project
-
-When you're ready, run:
+From the project root:
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then install backend dependencies:
 
-### Other setup steps
+```bash
+cd backend
+npm install
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### 2. Configure environment variables
 
-## Learn more
+Create a `.env` file at the project root with the required values.
 
-To learn more about developing your project with Expo, look at the following resources:
+Example variables used by the app:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```env
+EXPO_PUBLIC_GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=YOUR_GOOGLE_WEB_CLIENT_ID
+EXPO_PUBLIC_FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=YOUR_FIREBASE_AUTH_DOMAIN
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=YOUR_FIREBASE_STORAGE_BUCKET
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_FIREBASE_MESSAGING_SENDER_ID
+EXPO_PUBLIC_FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID
+```
 
-## Join the community
+Example variables used by the backend:
 
-Join our community of developers creating universal apps.
+```env
+GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET=YOUR_GOOGLE_CLIENT_SECRET
+GOOGLE_REDIRECT_URI=http://localhost:4000/oauth2callback
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+> Do not commit your `.env` file or secret credentials to source control.
+
+### 3. Start the backend
+
+From `backend/`:
+
+```bash
+npm run dev
+```
+
+Or build and start for production:
+
+```bash
+npm run build
+npm start
+```
+
+### 4. Start the Expo app
+
+From the project root:
+
+```bash
+npm start
+```
+
+You can also launch directly on Android, iOS, or web:
+
+```bash
+npm run android
+npm run ios
+npm run web
+```
+
+## How it works
+
+1. The app authenticates the user via Firebase and Google Sign-In.
+2. The backend exchanges a Google auth code for long-lived access tokens.
+3. The backend fetches calendar events and Gmail task context.
+4. AI scheduling logic generates an optimized day plan.
+5. The user can sync approved tasks back to Google Calendar.
+
+## App Notes
+
+- The home screen currently includes a mock planner load flow with sample timeline items.
+- The backend stores tokens in memory for demo purposes; production should use a persistent secure database.
+- `src/app/home.tsx` contains the main planner UI flow.
+
+## Development scripts
+
+- `npm start` - launch Expo developer tools
+- `npm run android` - build and run on Android device/emulator
+- `npm run ios` - build and run on iOS simulator/device
+- `npm run web` - start the app in web mode
+- `npm run lint` - run Expo linting
+- `npm run reset-project` - reset starter project structure
+
+Backend scripts in `backend/package.json`:
+
+- `npm run dev` - run backend with `ts-node`
+- `npm run build` - compile backend TypeScript to `dist`
+- `npm start` - run compiled backend
+
+## Useful files
+
+- `backend/src/index.ts` - Express routes for auth exchange, schedule generation, and calendar sync
+- `backend/src/services/googleServices.ts` - Google Calendar and Gmail integration code
+- `backend/src/services/geminiService.ts` - AI schedule optimization service
+- `src/lib/firebase.ts` - Firebase initialization
+- `src/lib/auth.ts` - authentication helpers
+
+## License
+
+This project is licensed under the terms in the `LICENSE` file.
