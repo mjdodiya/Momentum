@@ -34,6 +34,18 @@ Use Node.js 20.19 or later (the Expo SDK 56 minimum) and Bun 1.3 or later.
 
 The Google Sign-In package requires a development build or a release build. It does not work in Expo Go.
 
+### Fix Android Google Sign-In (`DEVELOPER_ERROR` / code 10)
+
+The project is already set up with the Firebase Expo config plugin and `android.googleServicesFile`. A `DEVELOPER_ERROR` is an OAuth registration issue, so changing JavaScript alone cannot fix it.
+
+1. In Firebase Console, enable **Google** under Authentication → Sign-in method.
+2. In Project settings → Your apps, open the Android app whose package is exactly `com.luffyatmyping.Momentum`. Add the SHA-1 (and SHA-256) of the build you are installing. Use the debug keystore fingerprint for a local development build and the EAS/Play signing certificate for preview and production builds.
+3. Download the refreshed `google-services.json` and replace the project-root file. The current file must contain an Android OAuth client; an empty `oauth_client` array means sign-in will always fail.
+4. Verify `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is the **Web application** OAuth client ID from this same Firebase/Google Cloud project—never the Android client ID.
+5. Rebuild the native app after replacing the config: `bunx expo prebuild --clean` followed by `bunx expo run:android`, or create a new EAS development/preview build. Do not test this feature in Expo Go.
+
+The Sign-In button now gives an explicit message when it detects this mismatch instead of only reporting “Sign-in unavailable.”
+
 ## Production deployment
 
 1. Create a Firebase Admin service account for the same Firebase project and attach it to the backend runtime using Application Default Credentials. Keep the credential outside the repository.

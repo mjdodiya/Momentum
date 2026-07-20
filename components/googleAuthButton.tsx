@@ -19,7 +19,7 @@ export default function GoogleAuthButton() {
       const message =
         error instanceof Error ? error.message : 'Unable to sign in with Google.';
       if (message !== 'Google sign-in was cancelled.') {
-        Alert.alert('Sign-in unavailable', message);
+        Alert.alert('Couldn’t sign in', message);
       }
     } finally {
       setIsSigningIn(false);
