@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export interface TimelineItemProps {
   time: string;
   title?: string;
-  priority?: 'LOW PRIORITY' | 'HIGH PRIORITY' | 'CRITICAL';
+  priority?: 'LOW PRIORITY' | 'MEDIUM PRIORITY' | 'HIGH PRIORITY';
   isHighlighted?: boolean;
   isLast?: boolean;
 }
@@ -16,7 +16,7 @@ export default function TimelineItem({
   isLast = false,
 }: TimelineItemProps) {
   const isHigh = priority === 'HIGH PRIORITY';
-  const isCritical = priority === 'CRITICAL';
+  const isMedium = priority === 'MEDIUM PRIORITY';
   const hasEvent = !!title;
 
   return (
@@ -27,7 +27,7 @@ export default function TimelineItem({
           style={[
             styles.timeText,
             isHigh && styles.timeTextHigh,
-            isCritical && styles.timeTextCritical,
+            isMedium && styles.timeTextMedium,
             !hasEvent && styles.timeTextEmpty,
           ]}>
           {time}
@@ -45,7 +45,7 @@ export default function TimelineItem({
           style={[
             styles.dot,
             isHigh && styles.dotHigh,
-            isCritical && styles.dotCritical,
+            isMedium && styles.dotMedium,
             !hasEvent && styles.dotEmpty,
           ]}
         />
@@ -57,10 +57,10 @@ export default function TimelineItem({
           style={[
             styles.card,
             isHighlighted && styles.cardHighlighted,
-            isCritical && styles.cardCriticalBg,
+            isMedium && styles.cardMediumBg,
           ]}>
           <Text
-            style={[styles.cardTitle, isCritical && styles.cardTitleCritical]}>
+            style={[styles.cardTitle, isMedium && styles.cardTitleMedium]}>
             {title}
           </Text>
 
@@ -68,13 +68,13 @@ export default function TimelineItem({
             style={[
               styles.badge,
               isHigh && styles.badgeHigh,
-              isCritical && styles.badgeCritical,
+              isMedium && styles.badgeMedium,
             ]}>
             <Text
               style={[
                 styles.badgeText,
                 isHigh && styles.badgeTextHigh,
-                isCritical && styles.badgeTextCritical,
+                isMedium && styles.badgeTextMedium,
               ]}>
               {priority}
             </Text>
@@ -110,9 +110,9 @@ const styles = StyleSheet.create({
     color: '#EF4444',
     fontWeight: '700',
   },
-  timeTextCritical: {
-    color: '#DC2626',
-    fontWeight: '800',
+  timeTextMedium: {
+    color: '#D97706',
+    fontWeight: '700',
   },
   timeTextEmpty: {
     color: '#CBD5E0',
@@ -145,9 +145,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#EF4444',
     transform: [{ scale: 1.2 }],
   },
-  dotCritical: {
-    backgroundColor: '#DC2626',
-    transform: [{ scale: 1.3 }],
+  dotMedium: {
+    backgroundColor: '#D97706',
+    transform: [{ scale: 1.2 }],
   },
   dotEmpty: {
     width: 6,
@@ -174,9 +174,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF5F5',
     borderColor: '#FEE2E2',
   },
-  cardCriticalBg: {
-    backgroundColor: '#FFF5F5',
-    borderColor: '#FCA5A5',
+  cardMediumBg: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
     borderWidth: 1.5,
   },
   cardTitle: {
@@ -186,8 +186,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     lineHeight: 20,
   },
-  cardTitleCritical: {
-    color: '#991B1B',
+  cardTitleMedium: {
+    color: '#92400E',
   },
   badge: {
     alignSelf: 'flex-start',
@@ -199,8 +199,8 @@ const styles = StyleSheet.create({
   badgeHigh: {
     backgroundColor: '#FEE2E2',
   },
-  badgeCritical: {
-    backgroundColor: '#DC2626',
+  badgeMedium: {
+    backgroundColor: '#FEF3C7',
     borderRadius: 6,
   },
   badgeText: {
@@ -212,8 +212,8 @@ const styles = StyleSheet.create({
   badgeTextHigh: {
     color: '#EF4444',
   },
-  badgeTextCritical: {
-    color: '#FFFFFF',
+  badgeTextMedium: {
+    color: '#92400E',
   },
   emptySlotContainer: {
     flex: 1,

@@ -1,9 +1,13 @@
 {
   "expo": {
     "name": "Momentum",
-    "slug": "Momentum",
+    "slug": "momentum",
     "version": "1.0.0",
+    "description": "An AI-assisted daily planner that turns your calendar, inbox, and tasks into a focused schedule.",
+    "platforms": ["android"],
     "orientation": "portrait",
+    "backgroundColor": "#FAFAFA",
+    "primaryColor": "#2563EB",
     "icon": "./assets/images/icon.png",
     "scheme": "momentum",
     "userInterfaceStyle": "automatic",
@@ -11,6 +15,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

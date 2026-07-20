@@ -4,16 +4,23 @@ import { StyleSheet, Text, View } from 'react-native';
 interface AlertBannerProps {
   title: string;
   subtitle: string;
+  tone?: 'info' | 'warning';
 }
 
-export default function AlertBanner({ title, subtitle }: AlertBannerProps) {
+export default function AlertBanner({
+  title,
+  subtitle,
+  tone = 'info',
+}: AlertBannerProps) {
+  const isWarning = tone === 'warning';
+
   return (
     <View style={styles.alertBanner}>
       <View style={styles.alertIconContainer}>
         <Ionicons
-          name="alert-circle-outline"
+          name={isWarning ? 'alert-circle-outline' : 'sparkles-outline'}
           size={26}
-          color="#EF4444"
+          color={isWarning ? '#B45309' : '#2563EB'}
         />
       </View>
       <View style={styles.alertTextContainer}>
@@ -25,7 +32,6 @@ export default function AlertBanner({ title, subtitle }: AlertBannerProps) {
 }
 
 const styles = StyleSheet.create({
-  // ... (keep the same styles from previous AlertBanner)
   alertBanner: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
@@ -37,7 +43,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   alertIconContainer: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#DBEAFE',
     padding: 12,
     borderRadius: 12,
     marginRight: 14,

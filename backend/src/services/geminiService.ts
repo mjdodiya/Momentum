@@ -1,13 +1,9 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
+import { config } from '../config';
+
 function getGeminiClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing');
-  }
-
-  return new GoogleGenAI({ apiKey });
+  return new GoogleGenAI({ apiKey: config.geminiApiKey });
 } // Standard unified SDK initialization
 
 export interface TaskPreference {

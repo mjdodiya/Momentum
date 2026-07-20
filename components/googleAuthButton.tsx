@@ -1,17 +1,28 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { Dimensions, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { useState } from 'react';
+import { Alert, Dimensions, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 import { signInWithGoogle } from '../src/lib/auth';
 
 const { width } = Dimensions.get('window');
 
 export default function GoogleAuthButton() {
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
   const handlePress = async () => {
+    if (isSigningIn) return;
+
+    setIsSigningIn(true);
     try {
       await signInWithGoogle();
-    } catch (error: any) {
-      console.log(error);
-      console.log(JSON.stringify(error, null, 2));
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unable to sign in with Google.';
+      if (message !== 'Google sign-in was cancelled.') {
+        Alert.alert('Sign-in unavailable', message);
+      }
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -19,7 +30,10 @@ export default function GoogleAuthButton() {
     <TouchableOpacity
       style={styles.button}
       activeOpacity={0.85}
-      onPress={handlePress}>
+      onPress={() => void handlePress()}
+      disabled={isSigningIn}
+      accessibilityRole="button"
+      accessibilityLabel="Continue with Google">
       <Ionicons
         name="logo-google"
         size={22}
@@ -27,7 +41,9 @@ export default function GoogleAuthButton() {
         style={styles.icon}
       />
 
-      <Text style={styles.text}>Continue with Google</Text>
+      <Text style={styles.text}>
+        {isSigningIn ? 'Connecting...' : 'Continue with Google'}
+      </Text>
     </TouchableOpacity>
   );
 }

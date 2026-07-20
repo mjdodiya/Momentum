@@ -1,8 +1,4 @@
-import { auth } from './firebase';
-
-const API_URL = 'http://172.25.136.232:4000';
-// Example:
-// const API_URL = "http://192.168.29.103:4000";
+import { apiRequest } from './api';
 
 export interface PlannerTask {
   title: string;
@@ -24,72 +20,37 @@ export interface ManualTask {
   importance: 'HIGH' | 'MEDIUM' | 'LOW';
 }
 
-async function getHeaders() {
-  const user = auth.currentUser;
+function getLocalDate() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
 
-  if (!user) {
-    throw new Error('User not logged in');
-  }
-
-  const idToken = await user.getIdToken();
-
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${idToken}`,
-  };
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 export async function getTodayPlanner(
   manualTasks: ManualTask[] = [],
 ): Promise<PlannerResponse> {
-  const headers = await getHeaders();
-
-  const today = new Date().toISOString().split('T')[0];
-
-  const response = await fetch(`${API_URL}/api/schedule/generate`, {
+  return apiRequest<PlannerResponse>('/api/schedule/generate', {
     method: 'POST',
-    headers,
-    body: JSON.stringify({
-      userId: auth.currentUser?.uid,
-      dateStr: today,
+    body: {
+      date: getLocalDate(),
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       manualTasks,
-    }),
+    },
   });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error);
-  }
-
-  return response.json();
 }
 
 export async function syncPlanner(tasks: PlannerTask[]) {
-  const headers = await getHeaders();
-
-  const response = await fetch(`${API_URL}/api/schedule/sync`, {
+  return apiRequest<{ success: true }>('/api/schedule/sync', {
     method: 'POST',
-    headers,
-    body: JSON.stringify({
-      userId: auth.currentUser?.uid,
-      tasksToSync: tasks,
-    }),
+    body: {
+      tasks,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
   });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error);
-  }
-
-  return response.json();
 }
 
 export async function healthCheck() {
-  const response = await fetch(`${API_URL}/health`);
-
-  if (!response.ok) {
-    throw new Error('Backend offline');
-  }
-
-  return response.json();
+  return apiRequest<{ status: string }>('/health');
 }

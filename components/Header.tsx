@@ -1,11 +1,12 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface HeaderProps {
-  statusText?: string;
+  statusText: string;
+  onSignOut: () => void;
 }
 
-export default function Header({ statusText = 'All Clear' }: HeaderProps) {
+export default function Header({ statusText, onSignOut }: HeaderProps) {
   return (
     <View style={styles.header}>
       <View style={styles.headerLeft}>
@@ -16,9 +17,13 @@ export default function Header({ statusText = 'All Clear' }: HeaderProps) {
             color="#FFF"
           />
         </View>
-        <Text style={styles.headerTitle}>Life Saver</Text>
+        <Text style={styles.headerTitle}>Momentum</Text>
       </View>
-      <View style={styles.statusBadge}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Sign out"
+        onPress={onSignOut}
+        style={styles.statusBadge}>
         <Ionicons
           name="checkmark-circle"
           size={16}
@@ -26,7 +31,7 @@ export default function Header({ statusText = 'All Clear' }: HeaderProps) {
           style={{ marginRight: 4 }}
         />
         <Text style={styles.statusText}>{statusText}</Text>
-      </View>
+      </Pressable>
     </View>
   );
 }

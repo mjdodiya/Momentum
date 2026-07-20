@@ -7,14 +7,16 @@ import {
 } from 'firebase/auth';
 
 import { auth } from './firebase';
+import { apiRequest } from './api';
+import { googleWebClientId } from './config';
 
-const BACKEND_URL = 'http://192.168.1.6:4000';
+let isConfigured = false;
 
 export function configureGoogleSignIn() {
-  console.log('Configuring Google Sign-In...');
+  if (isConfigured) return;
+
   GoogleSignin.configure({
-    webClientId:
-      '374959073308-ng2r9v5d90tqc9oqafhavffi9m6majf1.apps.googleusercontent.com',
+    webClientId: googleWebClientId,
     offlineAccess: true,
     forceCodeForRefreshToken: true,
 
@@ -26,6 +28,7 @@ export function configureGoogleSignIn() {
       'https://www.googleapis.com/auth/gmail.readonly',
     ],
   });
+  isConfigured = true;
 }
 
 export async function signInWithGoogle(): Promise<User> {
@@ -35,8 +38,12 @@ export async function signInWithGoogle(): Promise<User> {
 
   const response = await GoogleSignin.signIn();
 
-  const idToken = response.data?.idToken;
-  const serverAuthCode = response.data?.serverAuthCode;
+  if (response.type !== 'success') {
+    throw new Error('Google sign-in was cancelled.');
+  }
+
+  const idToken = response.data.idToken;
+  const serverAuthCode = response.data.serverAuthCode;
 
   if (!idToken) {
     throw new Error('Google ID Token not found.');
@@ -48,35 +55,25 @@ export async function signInWithGoogle(): Promise<User> {
     );
   }
 
-  // Firebase Login
   const credential = GoogleAuthProvider.credential(idToken);
   const userCredential = await signInWithCredential(auth, credential);
 
-  // Firebase ID Token
-  const firebaseToken = await userCredential.user.getIdToken();
-
-  // Backend Exchange
-  const exchange = await fetch(`${BACKEND_URL}/api/auth/google-exchange`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${firebaseToken}`,
-    },
-    body: JSON.stringify({
-      serverAuthCode,
-    }),
-  });
-
-  if (!exchange.ok) {
-    const error = await exchange.text();
-    throw new Error(error);
+  try {
+    await apiRequest<{ success: true }>('/api/auth/google-exchange', {
+      method: 'POST',
+      body: { serverAuthCode },
+    });
+  } catch (error) {
+    await signOut(auth);
+    await GoogleSignin.signOut().catch(() => null);
+    throw error;
   }
 
   return userCredential.user;
 }
 
 export async function logout() {
-  await GoogleSignin.signOut();
+  await GoogleSignin.signOut().catch(() => null);
   await signOut(auth);
 }
 

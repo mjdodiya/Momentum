@@ -4,18 +4,23 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 interface FloatingActionButtonProps {
   title: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 export default function FloatingActionButton({
   title,
   onPress,
+  disabled = false,
 }: FloatingActionButtonProps) {
   return (
     <View style={styles.container}>
       <TouchableOpacity
         style={styles.button}
         activeOpacity={0.85}
-        onPress={onPress}>
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={title}>
         <Ionicons
           name="sparkles"
           size={20}
@@ -29,7 +34,6 @@ export default function FloatingActionButton({
 }
 
 const styles = StyleSheet.create({
-  // ... (keep the same styles from previous FloatingActionButton)
   container: {
     position: 'absolute',
     bottom: 30,

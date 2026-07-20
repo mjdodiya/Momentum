@@ -1,142 +1,59 @@
 # Momentum
 
-Momentum is a cross-platform Expo app and backend service for AI-powered schedule planning. It combines a React Native Expo client with a Node/Express backend that integrates Google Calendar, Gmail, and Gemini-style scheduling optimization.
+Momentum is an Android Expo planner that signs a user in with Google, reads permitted Gmail and Calendar context, generates a focused daily plan, and adds approved tasks to Google Calendar.
 
-## Key Features
+## What is included
 
-- Expo Router-based React Native app
-- Firebase authentication and Google Sign-In support
-- AI-powered day planning and timeline insights
-- Google Calendar event sync and Gmail task discovery
-- Backend Express API for secure Google OAuth exchange and schedule generation
+- Firebase-authenticated API requests; the backend verifies every Firebase ID token.
+- Google OAuth tokens encrypted with AES-256-GCM and stored in Firestore in production.
+- A real planner flow: generate, add a manual task, regenerate, review, and confirm calendar sync.
+- Idempotent calendar writes, so retrying a sync does not duplicate Momentum-created events.
+- API validation, strict request-size limits, CORS allowlisting, security headers, rate limiting, and graceful shutdown.
+- EAS profiles for development, internal preview, and production Android builds.
 
-## Repository Structure
+## Local setup
 
-- `package.json` - root app dependencies and Expo scripts
-- `src/app/` - Expo router screens and app entry points
-- `src/lib/` - app utility modules for auth, Firebase, and planner logic
-- `components/` - reusable UI components
-- `backend/` - backend service with Express, Google APIs, and Gemini integration
+Use Node.js 20.19 or later (the Expo SDK 56 minimum) and Bun 1.3 or later.
 
-## Prerequisites
+1. Copy `.env.example` to `.env` and set your Firebase config, Google **web** client ID, and the deployed API URL.
+2. Copy `backend/.env.example` to `backend/.env`. For local-only development, set `NODE_ENV=development` and `TOKEN_STORE=memory`; never use that token store in production.
+3. Install dependencies:
 
-- Node.js installed
-- npm available
-- Android Studio / Xcode / device for mobile testing (optional)
-- Google Cloud OAuth credentials for backend usage
+   ```sh
+   bun install
+   cd backend && bun install
+   ```
 
-## Setup
+4. Start the API, then the Expo development client:
 
-### 1. Install dependencies
+   ```sh
+   cd backend && bun run dev
+   # In a second terminal at the repository root
+   bun start
+   ```
 
-From the project root:
+The Google Sign-In package requires a development build or a release build. It does not work in Expo Go.
 
-```bash
-npm install
+## Production deployment
+
+1. Create a Firebase Admin service account for the same Firebase project and attach it to the backend runtime using Application Default Credentials. Keep the credential outside the repository.
+2. Deploy the Express backend behind HTTPS and set `NODE_ENV=production`, `TOKEN_STORE=firestore`, `FIREBASE_PROJECT_ID`, `TOKEN_ENCRYPTION_KEY`, and a restricted `CORS_ORIGINS` list. Generate the encryption key with `openssl rand -base64 32` and store it in your deployment secret manager.
+3. In Google Cloud, configure the Android OAuth client for the release signing certificate, configure the web OAuth client and redirect URI, enable Calendar and Gmail APIs, and complete Google verification for the restricted Gmail scope before public launch.
+4. In Firebase Authentication, enable Google sign-in and register the Android package/signing certificate.
+5. Build an Android release with `eas build --platform android --profile production`. Configure store credentials in EAS rather than committing a keystore.
+
+Before release, add a hosted privacy policy and support URL, complete the Google OAuth consent screen, and test sign-in, planning, calendar synchronization, and a retry after a network failure on a physical device.
+
+## Verification
+
+```sh
+bun run typecheck
+cd backend && bun run typecheck && bun run build
 ```
 
-Then install backend dependencies:
+## Project structure
 
-```bash
-cd backend
-npm install
-```
-
-### 2. Configure environment variables
-
-Create a `.env` file at the project root with the required values.
-
-Example variables used by the app:
-
-```env
-EXPO_PUBLIC_GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=YOUR_GOOGLE_WEB_CLIENT_ID
-EXPO_PUBLIC_FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=YOUR_FIREBASE_AUTH_DOMAIN
-EXPO_PUBLIC_FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=YOUR_FIREBASE_STORAGE_BUCKET
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_FIREBASE_MESSAGING_SENDER_ID
-EXPO_PUBLIC_FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID
-```
-
-Example variables used by the backend:
-
-```env
-GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID
-GOOGLE_CLIENT_SECRET=YOUR_GOOGLE_CLIENT_SECRET
-GOOGLE_REDIRECT_URI=http://localhost:4000/oauth2callback
-```
-
-> Do not commit your `.env` file or secret credentials to source control.
-
-### 3. Start the backend
-
-From `backend/`:
-
-```bash
-npm run dev
-```
-
-Or build and start for production:
-
-```bash
-npm run build
-npm start
-```
-
-### 4. Start the Expo app
-
-From the project root:
-
-```bash
-npm start
-```
-
-You can also launch directly on Android, iOS, or web:
-
-```bash
-npm run android
-npm run ios
-npm run web
-```
-
-## How it works
-
-1. The app authenticates the user via Firebase and Google Sign-In.
-2. The backend exchanges a Google auth code for long-lived access tokens.
-3. The backend fetches calendar events and Gmail task context.
-4. AI scheduling logic generates an optimized day plan.
-5. The user can sync approved tasks back to Google Calendar.
-
-## App Notes
-
-- The home screen currently includes a mock planner load flow with sample timeline items.
-- The backend stores tokens in memory for demo purposes; production should use a persistent secure database.
-- `src/app/home.tsx` contains the main planner UI flow.
-
-## Development scripts
-
-- `npm start` - launch Expo developer tools
-- `npm run android` - build and run on Android device/emulator
-- `npm run ios` - build and run on iOS simulator/device
-- `npm run web` - start the app in web mode
-- `npm run lint` - run Expo linting
-- `npm run reset-project` - reset starter project structure
-
-Backend scripts in `backend/package.json`:
-
-- `npm run dev` - run backend with `ts-node`
-- `npm run build` - compile backend TypeScript to `dist`
-- `npm start` - run compiled backend
-
-## Useful files
-
-- `backend/src/index.ts` - Express routes for auth exchange, schedule generation, and calendar sync
-- `backend/src/services/googleServices.ts` - Google Calendar and Gmail integration code
-- `backend/src/services/geminiService.ts` - AI schedule optimization service
-- `src/lib/firebase.ts` - Firebase initialization
-- `src/lib/auth.ts` - authentication helpers
-
-## License
-
-This project is licensed under the terms in the `LICENSE` file.
+- `src/app/` — Expo Router screens
+- `src/lib/` — Firebase, Google sign-in, API client, and planner request helpers
+- `components/` — mobile UI components
+- `backend/src/` — authenticated Express API, encrypted token store, Google services, and Gemini scheduling

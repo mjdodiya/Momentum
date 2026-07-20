@@ -18,7 +18,7 @@ export default function Index() {
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
-      setSignedIn(!!user);
+      setSignedIn(Boolean(user));
       setLoading(false);
     });
 
@@ -28,18 +28,13 @@ export default function Index() {
   if (loading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator
-          size="large"
-          color="#2563EB"
-        />
+        <ActivityIndicator size="large" color="#2563EB" />
         <Text style={styles.loadingText}>Preparing Momentum...</Text>
       </SafeAreaView>
     );
   }
 
-  if (signedIn) {
-    return <Redirect href="../home" />;
-  }
+  if (signedIn) return <Redirect href="/home" />;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -47,14 +42,11 @@ export default function Index() {
 
       <View style={styles.content}>
         <Text style={styles.logo}>⚡</Text>
-
         <Text style={styles.title}>Momentum</Text>
-
         <Text style={styles.subtitle}>Your AI executive assistant.</Text>
-
         <Text style={styles.description}>
-          Connect your Google account to let Momentum organize your Calendar,
-          Gmail and daily priorities automatically.
+          Connect your Google account to organize your calendar, inbox, and
+          daily priorities in one focused plan.
         </Text>
 
         <View style={styles.buttonContainer}>
@@ -62,8 +54,9 @@ export default function Index() {
         </View>
 
         <Text style={styles.footer}>
-          By continuing you authorize access to Google Calendar and Gmail for AI
-          scheduling.
+          By continuing, you authorize read access to Google Calendar and Gmail
+          to generate your schedule. You choose before tasks are added to your
+          calendar.
         </Text>
       </View>
     </SafeAreaView>
@@ -71,43 +64,22 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FAFAFA',
-  },
-
+  container: { flex: 1, backgroundColor: '#FAFAFA' },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#FAFAFA',
   },
-
-  loadingText: {
-    marginTop: 16,
-    color: '#666',
-    fontSize: 16,
-  },
-
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-  },
-
-  logo: {
-    fontSize: 72,
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-
+  loadingText: { marginTop: 16, color: '#666', fontSize: 16 },
+  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
+  logo: { fontSize: 72, textAlign: 'center', marginBottom: 12 },
   title: {
     fontSize: 36,
     fontWeight: '800',
     textAlign: 'center',
     color: '#111827',
   },
-
   subtitle: {
     marginTop: 12,
     textAlign: 'center',
@@ -115,7 +87,6 @@ const styles = StyleSheet.create({
     color: '#2563EB',
     fontWeight: '600',
   },
-
   description: {
     marginTop: 20,
     textAlign: 'center',
@@ -123,16 +94,12 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     lineHeight: 24,
   },
-
-  buttonContainer: {
-    marginTop: 50,
-  },
-
+  buttonContainer: { marginTop: 50 },
   footer: {
     marginTop: 30,
     textAlign: 'center',
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#6B7280',
     lineHeight: 20,
   },
 });

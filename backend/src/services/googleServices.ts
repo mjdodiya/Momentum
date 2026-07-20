@@ -1,13 +1,18 @@
+import crypto from 'node:crypto';
+
 import { google } from 'googleapis';
+import { DateTime } from 'luxon';
+
+import { config } from '../config';
 
 /**
  * Returns a configured OAuth2 client using credentials from environment variables.
  */
 export function getOAuth2Client() {
   return new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URI,
+    config.google.clientId,
+    config.google.clientSecret,
+    config.google.redirectUri,
   );
 }
 
@@ -19,6 +24,7 @@ export async function getCalendarEventsForDay(
   accessToken: string,
   refreshToken: string,
   dateStr: string,
+  timeZone: string,
 ) {
   const oauth2Client = getOAuth2Client();
   oauth2Client.setCredentials({
@@ -28,14 +34,20 @@ export async function getCalendarEventsForDay(
 
   const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
 
-  // Define the start and end boundary of the requested day
-  const startOfDay = new Date(`${dateStr}T00:00:00Z`);
-  const endOfDay = new Date(`${dateStr}T23:59:59Z`);
+  const startOfDay = DateTime.fromISO(dateStr, { zone: timeZone }).startOf('day');
+  const endOfDay = startOfDay.plus({ days: 1 });
+  const startUtc = startOfDay.toUTC().toISO();
+  const endUtc = endOfDay.toUTC().toISO();
+
+  if (!startOfDay.isValid || !startUtc || !endUtc) {
+    throw new Error('Invalid planning date or time zone');
+  }
 
   const response = await calendar.events.list({
     calendarId: 'primary',
-    timeMin: startOfDay.toISOString(),
-    timeMax: endOfDay.toISOString(),
+    timeMin: startUtc,
+    timeMax: endUtc,
+    timeZone,
     singleEvents: true,
     orderBy: 'startTime',
   });
@@ -104,10 +116,12 @@ export async function writeTasksToCalendar(
   refreshToken: string,
   tasks: Array<{
     title: string;
-    description: string;
+    description?: string;
     startTime: string;
     endTime: string;
   }>,
+  userId: string,
+  timeZone: string,
 ) {
   const oauth2Client = getOAuth2Client();
   oauth2Client.setCredentials({
@@ -118,13 +132,29 @@ export async function writeTasksToCalendar(
   const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
 
   for (const task of tasks) {
+    const taskId = crypto
+      .createHash('sha256')
+      .update(`${userId}:${task.title}:${task.startTime}:${task.endTime}`)
+      .digest('hex');
+
+    const existing = await calendar.events.list({
+      calendarId: 'primary',
+      privateExtendedProperty: [`momentumTaskId=${taskId}`],
+      maxResults: 1,
+    });
+
+    if (existing.data.items?.length) continue;
+
     await calendar.events.insert({
       calendarId: 'primary',
       requestBody: {
         summary: task.title,
-        description: `${task.description} (Optimized by Momentum AI)`,
-        start: { dateTime: task.startTime },
-        end: { dateTime: task.endTime },
+        description: `${task.description ?? ''} (Optimized by Momentum AI)`.trim(),
+        start: { dateTime: task.startTime, timeZone },
+        end: { dateTime: task.endTime, timeZone },
+        extendedProperties: {
+          private: { momentumTaskId: taskId },
+        },
       },
     });
   }
